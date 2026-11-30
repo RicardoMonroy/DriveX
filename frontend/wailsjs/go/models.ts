@@ -142,6 +142,29 @@ export namespace main {
 	}
 	
 	
+	
+	export class WizardProvider {
+	    type: string;
+	    label: string;
+	    color: string;
+	    needsClientId: boolean;
+	    note: string;
+	    guideUrl: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new WizardProvider(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.type = source["type"];
+	        this.label = source["label"];
+	        this.color = source["color"];
+	        this.needsClientId = source["needsClientId"];
+	        this.note = source["note"];
+	        this.guideUrl = source["guideUrl"];
+	    }
+	}
 
 }
 

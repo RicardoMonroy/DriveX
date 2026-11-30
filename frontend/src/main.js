@@ -1,4 +1,5 @@
 import './style.css';
+import {openWizard} from './wizard';
 import {Clouds, OpenURL, MountStatuses, Mount, Unmount, FreeSpace, SetCacheLimit, OpenFolder} from '../wailsjs/go/main/App';
 
 const app = document.querySelector('#app');
@@ -6,7 +7,8 @@ const app = document.querySelector('#app');
 app.innerHTML = `
   <header class="top">
     <div class="brand"><span class="logo">D</span><h1>DriveX</h1></div>
-    <button class="btn" id="refresh" aria-label="Actualizar">Actualizar</button>
+    <div class="row"><button class="btn" id="refresh">Actualizar</button>
+    <button class="btn primary" id="add">Agregar nube</button></div>
   </header>
   <main>
     <section class="summary" id="summary"></section>
@@ -105,7 +107,7 @@ let clouds = [];
 
 function renderGrid() {
   grid.innerHTML = clouds.length ? clouds.map(card).join('')
-    : '<div class="empty"><h2>Sin nubes todavía</h2><p class="muted">Configura un remoto con <code>rclone config</code>. El asistente para agregar nubes viene en la siguiente versión.</p></div>';
+    : '<div class="empty"><h2>Sin nubes todavía</h2><p class="muted">Conecta tu primera nube con el botón <strong>Agregar nube</strong>.</p></div>';
 }
 
 // Cheap poll: only mount/cache state, never quota. Skips while an action runs.
@@ -191,4 +193,5 @@ grid.addEventListener('change', e => {
   run(box, async () => { await SetCacheLimit(c.name, gb); c.mount.cacheGB = gb; });
 });
 refreshBtn.addEventListener('click', load);
+document.getElementById('add').addEventListener('click', () => openWizard(load));
 load();

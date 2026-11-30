@@ -17,6 +17,7 @@ type App struct {
 	ctx   context.Context
 	rc    *RC
 	store *Store
+	auth  authState
 }
 
 func NewApp() *App {
