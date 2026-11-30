@@ -18,6 +18,9 @@ type App struct {
 	rc    *RC
 	store *Store
 	auth  authState
+
+	withTray bool
+	trayEnd  func()
 }
 
 func NewApp() *App {
@@ -26,6 +29,15 @@ func NewApp() *App {
 
 func (a *App) startup(ctx context.Context) {
 	a.ctx = ctx
+	if a.withTray {
+		a.trayEnd = a.startTray()
+	}
+}
+
+func (a *App) shutdown(ctx context.Context) {
+	if a.trayEnd != nil {
+		a.trayEnd()
+	}
 }
 
 // Quota fields are pointers: providers that don't report a value send nothing.
