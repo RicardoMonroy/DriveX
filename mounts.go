@@ -19,7 +19,8 @@ type MountCfg struct {
 }
 
 type Settings struct {
-	Mounts map[string]*MountCfg `json:"mounts"`
+	Mounts    map[string]*MountCfg `json:"mounts"`
+	Autostart *bool                `json:"autostart,omitempty"` // nil = never chosen
 }
 
 type Store struct {
@@ -72,6 +73,24 @@ func (st *Store) Update(name string, f func(*MountCfg)) error {
 	st.mu.Lock()
 	defer st.mu.Unlock()
 	st.s.Mounts[name] = &c
+	return st.save()
+}
+
+func (st *Store) Autostart() *bool {
+	st.mu.Lock()
+	defer st.mu.Unlock()
+	return st.s.Autostart
+}
+
+func (st *Store) SetAutostart(on bool) error {
+	st.mu.Lock()
+	defer st.mu.Unlock()
+	st.s.Autostart = &on
+	return st.save()
+}
+
+// save writes settings.json; caller holds st.mu.
+func (st *Store) save() error {
 	b, err := json.MarshalIndent(st.s, "", "  ")
 	if err != nil {
 		return err

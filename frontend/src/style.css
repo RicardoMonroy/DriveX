@@ -189,3 +189,18 @@ dialog.wizard::backdrop { background: rgba(5, 7, 10, .6); backdrop-filter: blur(
 .status.err { color: var(--crit); }
 .small { font-size: 12px; }
 .link { background: none; border: none; padding: 0; color: #5b8cff; font: inherit; cursor: pointer; text-decoration: underline; }
+
+.top .row { align-items: center; }
+.switch { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; cursor: pointer; margin-right: 6px; }
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.switch .track {
+  width: 34px; height: 20px; border-radius: 999px; background: var(--panel-2);
+  border: 1px solid var(--border); position: relative; transition: background .2s;
+}
+.switch .track::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px;
+  border-radius: 50%; background: var(--muted); transition: transform .2s, background .2s;
+}
+.switch input:checked + .track { background: #5b8cff; border-color: #5b8cff; }
+.switch input:checked + .track::after { transform: translateX(14px); background: #fff; }
+.switch input:focus-visible + .track { outline: 2px solid #5b8cff; outline-offset: 2px; }

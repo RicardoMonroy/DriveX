@@ -36,8 +36,17 @@ func main() {
 
 	// Create an instance of the app structure
 	app := NewApp()
+	// --hidden comes from the login autostart entry: start in the tray.
+	hidden := len(os.Args) > 1 && os.Args[1] == "--hidden"
 	// With a tray, closing the window hides it; without one it would be unreachable.
-	app.withTray = trayAvailable()
+	if hidden {
+		app.withTray = waitTray(20 * time.Second)
+	} else {
+		app.withTray = trayAvailable()
+	}
+	if err := syncAutostart(app.store); err != nil {
+		fmt.Fprintln(os.Stderr, "autostart:", err)
+	}
 
 	// Create application with options
 	err := wails.Run(&options.App{
@@ -51,6 +60,7 @@ func main() {
 		OnStartup:         app.startup,
 		OnShutdown:        app.shutdown,
 		HideWindowOnClose: app.withTray,
+		StartHidden:       hidden && app.withTray,
 		// Launching DriveX again brings back the hidden window.
 		SingleInstanceLock: &options.SingleInstanceLock{
 			UniqueId:               "io.github.drivex",

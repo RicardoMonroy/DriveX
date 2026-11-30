@@ -6,6 +6,10 @@ export function Authorize(arg1, arg2, arg3) {
   return window['go']['main']['App']['Authorize'](arg1, arg2, arg3);
 }
 
+export function AutostartEnabled() {
+  return window['go']['main']['App']['AutostartEnabled']();
+}
+
 export function CancelAuthorize() {
   return window['go']['main']['App']['CancelAuthorize']();
 }
@@ -40,6 +44,10 @@ export function OpenFolder(arg1) {
 
 export function OpenURL(arg1) {
   return window['go']['main']['App']['OpenURL'](arg1);
+}
+
+export function SetAutostart(arg1) {
+  return window['go']['main']['App']['SetAutostart'](arg1);
 }
 
 export function SetCacheLimit(arg1, arg2) {

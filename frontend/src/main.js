@@ -1,5 +1,6 @@
 import './style.css';
 import {openWizard} from './wizard';
+import {AutostartEnabled, SetAutostart} from '../wailsjs/go/main/App';
 import {Clouds, OpenURL, MountStatuses, Mount, Unmount, FreeSpace, SetCacheLimit, OpenFolder} from '../wailsjs/go/main/App';
 
 const app = document.querySelector('#app');
@@ -7,7 +8,10 @@ const app = document.querySelector('#app');
 app.innerHTML = `
   <header class="top">
     <div class="brand"><span class="logo">D</span><h1>DriveX</h1></div>
-    <div class="row"><button class="btn" id="refresh">Actualizar</button>
+    <div class="row">
+    <label class="switch" title="Abrir DriveX en la bandeja al iniciar sesión">
+      <input type="checkbox" id="autostart" role="switch"><span class="track"></span>Iniciar con la sesión</label>
+    <button class="btn" id="refresh">Actualizar</button>
     <button class="btn primary" id="add">Agregar nube</button></div>
   </header>
   <main>
@@ -193,5 +197,15 @@ grid.addEventListener('change', e => {
   run(box, async () => { await SetCacheLimit(c.name, gb); c.mount.cacheGB = gb; });
 });
 refreshBtn.addEventListener('click', load);
+const autostart = document.getElementById('autostart');
+AutostartEnabled().then(on => { autostart.checked = on; });
+autostart.addEventListener('change', async () => {
+  try {
+    await SetAutostart(autostart.checked);
+  } catch (e) {
+    autostart.checked = !autostart.checked;
+    alert(String(e));
+  }
+});
 document.getElementById('add').addEventListener('click', () => openWizard(load));
 load();

@@ -4,6 +4,8 @@ import {main} from '../models';
 
 export function Authorize(arg1:string,arg2:string,arg3:string):Promise<void>;
 
+export function AutostartEnabled():Promise<boolean>;
+
 export function CancelAuthorize():Promise<void>;
 
 export function CheckName(arg1:string):Promise<string>;
@@ -21,6 +23,8 @@ export function MountStatuses():Promise<Record<string, main.MountStatus>>;
 export function OpenFolder(arg1:string):Promise<void>;
 
 export function OpenURL(arg1:string):Promise<void>;
+
+export function SetAutostart(arg1:boolean):Promise<void>;
 
 export function SetCacheLimit(arg1:string,arg2:number):Promise<void>;
 
