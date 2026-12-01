@@ -37,6 +37,23 @@ function stepProvider() {
     b.addEventListener('click', () => stepConfig(providers.find(p => p.type === b.dataset.type))));
 }
 
+// With a built-in client the own client_id is optional and tucked away.
+function clientFields(p) {
+  const req = p.hasDefaultClient ? '' : 'required';
+  const fields = `
+        <label>Client ID<input name="clientId" ${req} autocomplete="off" spellcheck="false" placeholder="….apps.googleusercontent.com"></label>
+        <label>Client secret<input name="clientSecret" type="password" ${req} autocomplete="off"></label>`;
+  if (p.hasDefaultClient) {
+    return `<details class="advanced"><summary>Avanzado: usar mi propio client_id</summary>
+        <p class="muted small">Opcional. Déjalo vacío para usar el de DriveX.</p>
+        <button type="button" class="btn small" data-url="${esc(p.guideUrl)}">Cómo crear tu client_id</button>${fields}</details>
+        <p class="muted small">Google mostrará «app no verificada»: elige <strong>Avanzado → Ir a DriveX</strong>.</p>`;
+  }
+  return `
+        <div class="note"><p>${esc(p.note)}</p>
+          <button type="button" class="btn small" data-url="${esc(p.guideUrl)}">Cómo crear tu client_id</button></div>${fields}`;
+}
+
 async function suggestName(type) {
   for (let i = 1; i < 20; i++) {
     const n = i === 1 ? type : `${type}${i}`;
@@ -52,11 +69,7 @@ async function stepConfig(p) {
     <form class="form">
       <label>Nombre<input name="name" value="${esc(name)}" required autocomplete="off" spellcheck="false"></label>
       <p class="field-error" id="name-error" hidden></p>
-      ${p.needsClientId ? `
-        <div class="note"><p>${esc(p.note)}</p>
-          <button type="button" class="btn small" data-url="${esc(p.guideUrl)}">Cómo crear tu client_id</button></div>
-        <label>Client ID<input name="clientId" required autocomplete="off" spellcheck="false" placeholder="….apps.googleusercontent.com"></label>
-        <label>Client secret<input name="clientSecret" type="password" required autocomplete="off"></label>` : ''}
+      ${p.needsClientId ? clientFields(p) : ''}
       <label class="check"><input type="checkbox" name="mount" checked> Montar al terminar en <code>~/Nubes/<span id="mp">${esc(name)}</span></code></label>
       <div class="status" id="status" aria-live="polite"></div>
       <p class="muted small" id="auth-link" hidden>¿No se abrió el navegador? <button type="button" class="link" id="open-auth">Abrir enlace de inicio de sesión</button></p>

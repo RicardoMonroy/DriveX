@@ -150,6 +150,7 @@ export namespace main {
 	    label: string;
 	    color: string;
 	    needsClientId: boolean;
+	    hasDefaultClient: boolean;
 	    note: string;
 	    guideUrl: string;
 	
@@ -163,6 +164,7 @@ export namespace main {
 	        this.label = source["label"];
 	        this.color = source["color"];
 	        this.needsClientId = source["needsClientId"];
+	        this.hasDefaultClient = source["hasDefaultClient"];
 	        this.note = source["note"];
 	        this.guideUrl = source["guideUrl"];
 	    }

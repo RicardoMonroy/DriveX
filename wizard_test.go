@@ -92,3 +92,22 @@ func TestAuthorizeArgsOneDriveDropsSitePermission(t *testing.T) {
 		t.Fatalf("got %v", got)
 	}
 }
+
+func TestDriveClientChoice(t *testing.T) {
+	defer func(id, sec string) { defaultDriveClientID, defaultDriveClientSecret = id, sec }(defaultDriveClientID, defaultDriveClientSecret)
+
+	defaultDriveClientID, defaultDriveClientSecret = "", ""
+	if _, _, err := driveClient("", ""); err == nil {
+		t.Fatal("no default and no own client must fail")
+	}
+	defaultDriveClientID, defaultDriveClientSecret = "def", "defsec"
+	if id, sec, err := driveClient("", ""); err != nil || id != "def" || sec != "defsec" {
+		t.Fatalf("default not used: %q %q %v", id, sec, err)
+	}
+	if id, sec, err := driveClient("own", "ownsec"); err != nil || id != "own" || sec != "ownsec" {
+		t.Fatalf("own client not preferred: %q %q %v", id, sec, err)
+	}
+	if _, _, err := driveClient("own", ""); err == nil {
+		t.Fatal("half-filled own client must fail")
+	}
+}

@@ -208,3 +208,8 @@ dialog.wizard::backdrop { background: rgba(5, 7, 10, .6); backdrop-filter: blur(
 .auth-wait { border-top: 1px solid var(--border); padding-top: 10px; display: flex; flex-direction: column; gap: 4px; }
 .auth-wait p { margin: 0; }
 .auth-wait .small { display: flex; gap: 14px; }
+
+details.advanced { border-top: none; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+details.advanced[open] { gap: 10px; }
+details.advanced > *:not(summary) { margin-top: 10px; }
+details.advanced label { display: flex; flex-direction: column; gap: 6px; }

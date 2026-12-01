@@ -16,14 +16,40 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
+// Default Google Drive OAuth client, injected at build time by
+// scripts/build.sh from the untracked drive-client.env:
+//
+//	-ldflags "-X main.defaultDriveClientID=... -X main.defaultDriveClientSecret=..."
+//
+// Google treats desktop-app secrets as non-confidential, so shipping it in
+// the binary is allowed; it is kept out of the repo only to avoid abuse.
+var defaultDriveClientID, defaultDriveClientSecret string
+
+// driveClient picks the user's own client when both fields are filled,
+// else the built-in one.
+func driveClient(id, secret string) (string, string, error) {
+	if id != "" && secret != "" {
+		return id, secret, nil
+	}
+	if id != "" || secret != "" {
+		return "", "", fmt.Errorf("escribe client_id y client_secret, o deja ambos vacíos")
+	}
+	if defaultDriveClientID == "" {
+		return "", "", fmt.Errorf("Google Drive necesita client_id y client_secret")
+	}
+	return defaultDriveClientID, defaultDriveClientSecret, nil
+}
+
 // WizardProvider is a provider the add-cloud wizard can set up via OAuth.
 type WizardProvider struct {
 	Type          string `json:"type"`
 	Label         string `json:"label"`
 	Color         string `json:"color"`
 	NeedsClientID bool   `json:"needsClientId"`
-	Note          string `json:"note"`
-	GuideURL      string `json:"guideUrl"`
+	// HasDefaultClient: a built-in client exists; own client_id is optional.
+	HasDefaultClient bool   `json:"hasDefaultClient"`
+	Note             string `json:"note"`
+	GuideURL         string `json:"guideUrl"`
 }
 
 var wizardOrder = []string{"drive", "onedrive", "box", "dropbox", "pcloud"}
@@ -36,6 +62,7 @@ func (a *App) WizardProviders() []WizardProvider {
 		if t == "drive" {
 			// rclone's shared Drive client_id is being retired during 2026.
 			wp.NeedsClientID = true
+			wp.HasDefaultClient = defaultDriveClientID != ""
 			wp.Note = "Google requiere tu propio client_id (el compartido de rclone deja de funcionar en 2026)."
 			wp.GuideURL = "https://rclone.org/drive/#making-your-own-client-id"
 		}
@@ -75,8 +102,11 @@ func parseAuthorizeToken(out string) (string, error) {
 // Authorize runs the browser login for the wizard and keeps the token in Go.
 func (a *App) Authorize(typ, clientID, clientSecret string) error {
 	clientID, clientSecret = strings.TrimSpace(clientID), strings.TrimSpace(clientSecret)
-	if typ == "drive" && (clientID == "" || clientSecret == "") {
-		return fmt.Errorf("Google Drive necesita client_id y client_secret")
+	if typ == "drive" {
+		var err error
+		if clientID, clientSecret, err = driveClient(clientID, clientSecret); err != nil {
+			return err
+		}
 	}
 	tok, err := a.runAuthorize(typ, clientID, clientSecret)
 	if err != nil {
