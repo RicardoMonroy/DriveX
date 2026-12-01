@@ -16,10 +16,8 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
 
-// Default Google Drive OAuth client, injected at build time by
-// scripts/build.sh from the untracked drive-client.env:
-//
-//	-ldflags "-X main.defaultDriveClientID=... -X main.defaultDriveClientSecret=..."
+// Default Google Drive OAuth client, set at build time by scripts/build.sh,
+// which generates the untracked zz_drive_client.go from drive-client.env.
 //
 // Google treats desktop-app secrets as non-confidential, so shipping it in
 // the binary is allowed; it is kept out of the repo only to avoid abuse.
