@@ -1,4 +1,5 @@
 import './style.css';
+import logoUrl from './drivex.svg';
 import {openWizard} from './wizard';
 import {AutostartEnabled, SetAutostart, Reconnect, CancelAuthorize} from '../wailsjs/go/main/App';
 import {EventsOn} from '../wailsjs/runtime/runtime';
@@ -8,7 +9,7 @@ const app = document.querySelector('#app');
 
 app.innerHTML = `
   <header class="top">
-    <div class="brand"><span class="logo">D</span><h1>DriveX</h1></div>
+    <div class="brand"><img class="logo" src="${logoUrl}" alt=""><h1>DriveX</h1></div>
     <div class="row">
     <label class="switch" title="Abrir DriveX en la bandeja al iniciar sesión">
       <input type="checkbox" id="autostart" role="switch"><span class="track"></span>Iniciar con la sesión</label>

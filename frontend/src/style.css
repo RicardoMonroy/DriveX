@@ -6,7 +6,9 @@
   --text: #e6e9ef;
   --muted: #8b95a7;
   --ok: #3ccf91;
-  --warn: #f2b33d;
+  --warn: #EF9F27;
+  --accent: #185FA5;      /* fills: primary buttons, switch */
+  --accent-text: #85B7EB; /* links and focus on dark surfaces */
   --crit: #f0565f;
   --radius: 14px;
   color-scheme: dark;
@@ -20,6 +22,7 @@
     --border: #dde2ea;
     --text: #1a1f29;
     --muted: #5d6676;
+    --accent-text: #185FA5;
     color-scheme: light;
   }
 }
@@ -45,10 +48,7 @@ code { background: var(--panel-2); padding: 1px 6px; border-radius: 6px; }
   position: sticky; top: 0; background: var(--bg); z-index: 1;
 }
 .brand { display: flex; align-items: center; gap: 10px; }
-.logo {
-  display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px;
-  background: linear-gradient(135deg, #5b8cff, #a66bff); color: #fff; font-weight: 700;
-}
+.logo { width: 30px; height: 30px; display: block; }
 
 main { padding: 24px; max-width: 1200px; margin: 0 auto; }
 
@@ -58,7 +58,7 @@ main { padding: 24px; max-width: 1200px; margin: 0 auto; }
 }
 .btn:hover { border-color: var(--muted); }
 .btn:disabled { opacity: .5; cursor: progress; }
-.btn:focus-visible { outline: 2px solid #5b8cff; outline-offset: 2px; }
+.btn:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .btn.small { padding: 5px 10px; font-size: 13px; }
 
 .summary {
@@ -139,7 +139,8 @@ select {
   background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
   border-radius: 8px; padding: 4px 6px; font: inherit;
 }
-.btn.primary { background: #5b8cff; border-color: #5b8cff; color: #fff; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { background: #0C447C; border-color: #0C447C; }
 .btn.ghost { background: transparent; }
 .btn.danger { background: color-mix(in srgb, var(--crit) 20%, transparent); border-color: var(--crit); color: var(--crit); }
 .op-error { margin: 0; color: var(--crit); font-size: 13px; overflow-wrap: anywhere; }
@@ -176,7 +177,7 @@ dialog.wizard::backdrop { background: rgba(5, 7, 10, .6); backdrop-filter: blur(
   background: var(--bg); color: var(--text); border: 1px solid var(--border);
   border-radius: 10px; padding: 9px 11px; font: inherit;
 }
-.form input:focus { outline: none; border-color: #5b8cff; }
+.form input:focus { outline: none; border-color: var(--accent-text); }
 .form label.check { flex-direction: row; align-items: center; gap: 8px; color: var(--text); }
 .field-error { margin: -6px 0 0; color: var(--crit); font-size: 12px; }
 .note {
@@ -188,7 +189,7 @@ dialog.wizard::backdrop { background: rgba(5, 7, 10, .6); backdrop-filter: blur(
 .status { display: flex; align-items: center; gap: 8px; min-height: 20px; font-size: 13px; overflow-wrap: anywhere; }
 .status.err { color: var(--crit); }
 .small { font-size: 12px; }
-.link { background: none; border: none; padding: 0; color: #5b8cff; font: inherit; cursor: pointer; text-decoration: underline; }
+.link { background: none; border: none; padding: 0; color: var(--accent-text); font: inherit; cursor: pointer; text-decoration: underline; }
 
 .top .row { align-items: center; }
 .switch { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; cursor: pointer; margin-right: 6px; }
@@ -201,9 +202,9 @@ dialog.wizard::backdrop { background: rgba(5, 7, 10, .6); backdrop-filter: blur(
   content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px;
   border-radius: 50%; background: var(--muted); transition: transform .2s, background .2s;
 }
-.switch input:checked + .track { background: #5b8cff; border-color: #5b8cff; }
+.switch input:checked + .track { background: var(--accent); border-color: var(--accent); }
 .switch input:checked + .track::after { transform: translateX(14px); background: #fff; }
-.switch input:focus-visible + .track { outline: 2px solid #5b8cff; outline-offset: 2px; }
+.switch input:focus-visible + .track { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 
 .auth-wait { border-top: 1px solid var(--border); padding-top: 10px; display: flex; flex-direction: column; gap: 4px; }
 .auth-wait p { margin: 0; }
