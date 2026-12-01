@@ -17,34 +17,84 @@ se descargan cuando los abres y puedes liberar espacio cuando quieras.
 
 ## Instalar
 
-Descarga el paquete de la [última versión](https://github.com/RicardoMonroy/DriveX/releases/latest):
+Los paquetes están en la página de [versiones](https://github.com/RicardoMonroy/DriveX/releases/latest).
+Solo para x86_64. Todos instalan DriveX en el lanzador de aplicaciones.
+
+### Debian / Ubuntu (Debian 12+, Ubuntu 22.04+)
+
+Descarga `drivex_<versión>_amd64.deb` y ejecuta:
 
 ```bash
-# Debian / Ubuntu
-sudo apt install ./drivex_*_amd64.deb
-# Fedora
-sudo dnf install ./drivex-*.x86_64.rpm
-# Arch (AUR)
-yay -S drivex-bin
+sudo apt install ./drivex_0.1.1_amd64.deb
 ```
 
-En Debian y Ubuntu el rclone de los repositorios es muy antiguo (1.60);
-DriveX descarga automáticamente el rclone oficial (versión fija y con checksum
-verificado) en `~/.local/share/drivex/bin/`.
+El rclone de los repositorios de Debian y Ubuntu es muy antiguo (1.60). La
+primera vez que abras DriveX descargará el rclone oficial (versión fija y con
+checksum verificado) en `~/.local/share/drivex/bin/`. No tienes que instalar
+rclone tú.
 
-## Requisitos
+### Fedora
 
-- `rclone`, `fuse3`, `webkit2gtk-4.1`
-- Para compilar: Go 1.26+, Node.js y el CLI de [Wails v2](https://wails.io)
+Descarga `drivex-<versión>-1.x86_64.rpm` y ejecuta:
 
-## Compilar y empaquetar
+```bash
+sudo dnf install ./drivex-0.1.1-1.x86_64.rpm
+```
+
+### Arch Linux y derivadas (Omarchy, EndeavourOS, Manjaro…)
+
+El paquete `drivex-bin` todavía no está en el AUR (el registro de cuentas del
+AUR está pausado). Mientras tanto, instálalo con el `PKGBUILD` del repositorio:
+
+```bash
+git clone https://github.com/RicardoMonroy/DriveX.git
+cd DriveX/packaging/aur
+makepkg -si
+```
+
+`makepkg` descarga el binario de la versión publicada, comprueba su checksum e
+instala las dependencias (`rclone`, `fuse3`, `webkit2gtk-4.1`, `gtk3`).
+
+### Primer uso
+
+1. Abre **DriveX** desde tu lanzador de aplicaciones.
+2. Da clic en **Agregar nube**, elige tu proveedor e inicia sesión en el navegador.
+3. Tu nube aparece en `~/Nubes/<nombre>`.
+
+Con Google Drive verás el aviso «Google no ha verificado esta app»: elige
+**Avanzado → Ir a DriveX**. Las cuentas de trabajo o escuela de Microsoft pueden
+requerir la aprobación de su administrador.
+
+Al cerrar la ventana, DriveX sigue en la bandeja del sistema. Para salir, usa
+**Salir** en el menú de su ícono. Tus nubes siguen montadas aunque salgas.
+
+### Desinstalar
+
+Primero desmonta tus nubes desde DriveX y sal desde la bandeja. Luego:
+
+```bash
+systemctl --user disable --now drivex-rcd.service
+rm -f ~/.config/systemd/user/drivex-rcd.service ~/.config/autostart/drivex.desktop
+```
+
+Y quita el paquete con `sudo apt remove drivex`, `sudo dnf remove drivex` o
+`sudo pacman -R drivex-bin`.
+
+Para borrar también la configuración y la caché: `rm -rf ~/.config/drivex ~/.cache/drivex ~/.local/share/drivex`.
+Tus credenciales siguen en `~/.config/rclone/rclone.conf`; bórralas con
+`rclone config delete <nombre>`.
+
+## Compilar desde el código
+
+Requisitos: Go 1.26+, Node.js, el CLI de [Wails v2](https://wails.io),
+`webkit2gtk-4.1`, `fuse3` y, para empaquetar, [nfpm](https://nfpm.goreleaser.com).
 
 ```bash
 go install github.com/wailsapp/wails/v2/cmd/wails@latest
 ./scripts/build.sh
 ./build/bin/DriveX
-# paquetes .deb, .rpm y tarball para el AUR en dist/ (requiere nfpm)
-./scripts/package.sh 0.1.0
+# paquetes .deb, .rpm y tarball para el AUR en dist/
+./scripts/package.sh 0.1.1
 ```
 
 ### Client ID de Google Drive
