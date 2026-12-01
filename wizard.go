@@ -72,13 +72,25 @@ func parseAuthorizeToken(out string) (string, error) {
 	return tok, nil
 }
 
-// Authorize runs `rclone authorize`, which opens the browser for login and
-// blocks until the user finishes. Emits "auth:link" with the login URL.
+// Authorize runs the browser login for the wizard and keeps the token in Go.
 func (a *App) Authorize(typ, clientID, clientSecret string) error {
 	clientID, clientSecret = strings.TrimSpace(clientID), strings.TrimSpace(clientSecret)
 	if typ == "drive" && (clientID == "" || clientSecret == "") {
 		return fmt.Errorf("Google Drive necesita client_id y client_secret")
 	}
+	tok, err := a.runAuthorize(typ, clientID, clientSecret)
+	if err != nil {
+		return err
+	}
+	a.auth.mu.Lock()
+	a.auth.pending = &pendingAuth{typ, clientID, clientSecret, tok}
+	a.auth.mu.Unlock()
+	return nil
+}
+
+// runAuthorize runs `rclone authorize`, which opens the browser for login and
+// blocks until the user finishes. Emits "auth:link" with the login URL.
+func (a *App) runAuthorize(typ, clientID, clientSecret string) (string, error) {
 	// A login the user abandons (e.g. an admin-consent wall) would otherwise
 	// hold rclone's fixed port forever.
 	ctx, cancel := context.WithTimeout(a.ctx, authTimeout)
@@ -95,10 +107,10 @@ func (a *App) Authorize(typ, clientID, clientSecret string) error {
 	cmd.Stdout = &stdout
 	stderr, err := cmd.StderrPipe()
 	if err != nil {
-		return err
+		return "", err
 	}
 	if err := cmd.Start(); err != nil {
-		return err
+		return "", err
 	}
 	var lastErr string
 	sc := bufio.NewScanner(stderr)
@@ -113,27 +125,20 @@ func (a *App) Authorize(typ, clientID, clientSecret string) error {
 	}
 	if err := cmd.Wait(); err != nil {
 		if ctx.Err() == context.DeadlineExceeded {
-			return fmt.Errorf("se agotó el tiempo para iniciar sesión; inténtalo de nuevo")
+			return "", fmt.Errorf("se agotó el tiempo para iniciar sesión; inténtalo de nuevo")
 		}
 		if ctx.Err() != nil {
-			return fmt.Errorf("inicio de sesión cancelado")
+			return "", fmt.Errorf("inicio de sesión cancelado")
 		}
 		if strings.Contains(lastErr, "address already in use") {
-			return fmt.Errorf("otro inicio de sesión de rclone sigue abierto (puerto 53682); ciérralo e inténtalo de nuevo")
+			return "", fmt.Errorf("otro inicio de sesión de rclone sigue abierto (puerto 53682); ciérralo e inténtalo de nuevo")
 		}
 		if lastErr != "" {
-			return fmt.Errorf("%s", lastErr)
+			return "", fmt.Errorf("%s", lastErr)
 		}
-		return err
+		return "", err
 	}
-	tok, err := parseAuthorizeToken(stdout.String())
-	if err != nil {
-		return err
-	}
-	a.auth.mu.Lock()
-	a.auth.pending = &pendingAuth{typ, clientID, clientSecret, tok}
-	a.auth.mu.Unlock()
-	return nil
+	return parseAuthorizeToken(stdout.String())
 }
 
 const authTimeout = 5 * time.Minute
@@ -244,14 +249,28 @@ type configStep struct {
 	} `json:"Option"`
 }
 
-// createRemote drives rclone's config state machine, answering each question
-// with its default except "replace the token?" which must stay no.
 func (rc *RC) createRemote(ctx context.Context, name, typ string, params map[string]any) error {
 	var step configStep
 	opt := map[string]any{"nonInteractive": true}
 	if err := rc.Call(ctx, "config/create", map[string]any{"name": name, "type": typ, "parameters": params, "opt": opt}, &step); err != nil {
 		return err
 	}
+	return rc.finishConfig(ctx, name, typ, step)
+}
+
+// updateToken stores a fresh token on an existing remote.
+func (rc *RC) updateToken(ctx context.Context, name, typ, token string) error {
+	var step configStep
+	opt := map[string]any{"nonInteractive": true}
+	if err := rc.Call(ctx, "config/update", map[string]any{"name": name, "parameters": map[string]any{"token": token}, "opt": opt}, &step); err != nil {
+		return err
+	}
+	return rc.finishConfig(ctx, name, typ, step)
+}
+
+// finishConfig drives rclone's config state machine, answering each question
+// with its default except "replace the token?" which must stay no.
+func (rc *RC) finishConfig(ctx context.Context, name, typ string, step configStep) error {
 	for i := 0; step.State != ""; i++ {
 		if step.Error != "" {
 			return fmt.Errorf("%s", step.Error)
@@ -280,4 +299,44 @@ func (rc *RC) createRemote(ctx context.Context, name, typ string, params map[str
 		return fmt.Errorf("%s", step.Error)
 	}
 	return nil
+}
+
+// Reconnect signs in again for an existing cloud (expired or revoked session),
+// keeping its name, client_id and mount settings.
+func (a *App) Reconnect(name string) error {
+	// config/get also returns the old token; it never leaves this function.
+	var cfg struct {
+		Type         string `json:"type"`
+		ClientID     string `json:"client_id"`
+		ClientSecret string `json:"client_secret"`
+	}
+	if err := a.rc.Call(a.ctx, "config/get", map[string]any{"name": name}, &cfg); err != nil {
+		return err
+	}
+	if cfg.Type == "" {
+		return fmt.Errorf("no existe la nube %q", name)
+	}
+	tok, err := a.runAuthorize(cfg.Type, cfg.ClientID, cfg.ClientSecret)
+	if err != nil {
+		return err
+	}
+	if err := a.rc.updateToken(a.ctx, name, cfg.Type, tok); err != nil {
+		return friendly(err)
+	}
+	// rcd caches the backend with the old token; drop it.
+	_ = a.rc.Call(a.ctx, "fscache/clear", map[string]any{}, nil)
+	mounted, err := a.rc.mounted(a.ctx)
+	if err != nil {
+		return err
+	}
+	mp, ok := mounted[name]
+	if !ok {
+		return nil
+	}
+	// Remount so the mount picks up the new token. Pending uploads stay in
+	// the VFS cache and resume on mount, so no safeUnmount check here.
+	if err := a.rc.Call(a.ctx, "mount/unmount", map[string]any{"mountPoint": mp}, nil); err != nil {
+		return err
+	}
+	return friendly(a.rc.mount(a.ctx, name, a.store.Get(name)))
 }

@@ -106,6 +106,7 @@ export namespace main {
 	    error: string;
 	    helpUrl: string;
 	    mount: MountStatus;
+	    needsReconnect: boolean;
 	
 	    static createFrom(source: any = {}) {
 	        return new Cloud(source);
@@ -120,6 +121,7 @@ export namespace main {
 	        this.error = source["error"];
 	        this.helpUrl = source["helpUrl"];
 	        this.mount = this.convertValues(source["mount"], MountStatus);
+	        this.needsReconnect = source["needsReconnect"];
 	    }
 	
 		convertValues(a: any, classs: any, asMap: boolean = false): any {

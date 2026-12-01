@@ -85,3 +85,54 @@ func TestMountUnmountFreeSpace(t *testing.T) {
 		t.Fatalf("still mounted: %v %v", m, err)
 	}
 }
+
+// Reconnect unmounts without waiting for uploads; they must resume on remount.
+func TestPendingUploadSurvivesRemount(t *testing.T) {
+	if _, err := exec.LookPath("rclone"); err != nil {
+		t.Skip("rclone not installed")
+	}
+	if _, err := exec.LookPath("fusermount3"); err != nil {
+		t.Skip("fusermount3 not installed")
+	}
+	tmp := t.TempDir()
+	src, mnt, cache := filepath.Join(tmp, "src"), filepath.Join(tmp, "mnt"), filepath.Join(tmp, "cache")
+	os.MkdirAll(src, 0o755)
+	sock := filepath.Join(os.Getenv("XDG_RUNTIME_DIR"), fmt.Sprintf("dxr-%d.sock", os.Getpid()))
+	cmd := exec.Command("rclone", "rcd", "--rc-addr", "unix://"+sock, "--rc-no-auth", "--cache-dir", cache)
+	cmd.Env = append(os.Environ(), "RCLONE_CONFIG_DXTEST_TYPE=alias", "RCLONE_CONFIG_DXTEST_REMOTE="+src)
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	defer func() { cmd.Process.Kill(); cmd.Wait(); os.Remove(sock) }()
+	ctx := context.Background()
+	rc := NewRC(sock)
+	for i := 0; i < 50 && !rc.Alive(ctx); i++ {
+		time.Sleep(100 * time.Millisecond)
+	}
+	cfg := MountCfg{MountPoint: mnt, CacheGB: 1}
+	if err := rc.mount(ctx, "dxtest", cfg); err != nil {
+		t.Fatal(err)
+	}
+	defer rc.Call(ctx, "mount/unmountall", map[string]any{}, nil)
+	if err := os.WriteFile(filepath.Join(mnt, "pend.txt"), []byte("x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	time.Sleep(300 * time.Millisecond)
+	if err := rc.Call(ctx, "mount/unmount", map[string]any{"mountPoint": mnt}, nil); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(src, "pend.txt")); err == nil {
+		t.Skip("upload finished before unmount; nothing to verify")
+	}
+	rc.Call(ctx, "fscache/clear", map[string]any{}, nil)
+	if err := rc.mount(ctx, "dxtest", cfg); err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 60; i++ {
+		if b, err := os.ReadFile(filepath.Join(src, "pend.txt")); err == nil && string(b) == "x" {
+			return
+		}
+		time.Sleep(250 * time.Millisecond)
+	}
+	t.Fatal("pending upload was lost across unmount/remount")
+}

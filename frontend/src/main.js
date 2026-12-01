@@ -1,6 +1,7 @@
 import './style.css';
 import {openWizard} from './wizard';
-import {AutostartEnabled, SetAutostart} from '../wailsjs/go/main/App';
+import {AutostartEnabled, SetAutostart, Reconnect, CancelAuthorize} from '../wailsjs/go/main/App';
+import {EventsOn} from '../wailsjs/runtime/runtime';
 import {Clouds, OpenURL, MountStatuses, Mount, Unmount, FreeSpace, SetCacheLimit, OpenFolder} from '../wailsjs/go/main/App';
 
 const app = document.querySelector('#app');
@@ -79,6 +80,7 @@ function mountBlock(c) {
              <button class="btn small" data-act="free" ${pending ? 'disabled' : ''}>Liberar espacio</button>
              <button class="btn small ghost" data-act="unmount" ${pending ? 'disabled' : ''}>Desmontar</button>`
           : `<button class="btn small primary" data-act="mount">Montar</button>`}
+        ${c.needsReconnect ? '' : '<button class="btn small ghost" data-act="reconnect">Reconectar</button>'}
         <label class="limit">Límite <select data-act="limit">${opts}</select></label>
       </div>
       ${opErrors[c.name] ? `<p class="op-error">${esc(opErrors[c.name])}</p>` : ''}
@@ -89,9 +91,10 @@ function card(c) {
   const p = c.provider;
   const status = c.error ? '<span class="chip err">Error</span>' : '<span class="chip ok">Conectada</span>';
   const err = c.error ? `<div class="error"><p>${esc(c.error)}</p>
-      ${c.helpUrl ? `<button class="btn small" data-url="${esc(c.helpUrl)}">Abrir consola de Google</button>` : ''}</div>` : '';
+      ${c.helpUrl ? `<button class="btn small" data-url="${esc(c.helpUrl)}">Abrir consola de Google</button>` : ''}
+      ${c.needsReconnect ? '<button class="btn small primary" data-act="reconnect">Reconectar</button>' : ''}</div>` : '';
   const limits = p.limits?.length ? `<details><summary>Límites y plan</summary><ul>${p.limits.map(l => `<li>${esc(l)}</li>`).join('')}</ul></details>` : '';
-  return `<article class="card" style="--accent:${esc(p.color)}">
+  return `<article class="card" data-name="${esc(c.name)}" style="--accent:${esc(p.color)}">
       <header><span class="dot"></span><div><h2>${esc(c.name)}</h2><p class="muted">${esc(p.label || c.type)}</p></div>${status}</header>
       ${quotaBlock(c.quota)}${err}${mountBlock(c)}${limits}
     </article>`;
@@ -173,8 +176,9 @@ grid.addEventListener('click', e => {
   if (url) return OpenURL(url);
   const btn = e.target.closest('button[data-act]');
   if (!btn) return;
-  const box = btn.closest('.mount');
+  const box = btn.closest('[data-name]');
   const name = box.dataset.name;
+  if (btn.dataset.act === 'reconnect') return reconnect(btn.closest('.card'), btn, name);
   // Two-step confirm for the one action that deletes local data.
   if (btn.dataset.act === 'free' && !btn.dataset.armed) {
     btn.dataset.armed = '1';
@@ -196,6 +200,36 @@ grid.addEventListener('change', e => {
   const c = clouds.find(c => c.name === box.dataset.name);
   run(box, async () => { await SetCacheLimit(c.name, gb); c.mount.cacheGB = gb; });
 });
+// Reconnect: browser login for an existing cloud, then reload to refresh quota/errors.
+let authLink = '';
+EventsOn('auth:link', link => {
+  authLink = link;
+  document.querySelectorAll('.auth-wait .link[hidden]').forEach(b => b.hidden = false);
+});
+
+async function reconnect(cardEl, btn, name) {
+  busy = true;
+  authLink = '';
+  cardEl.querySelectorAll('button, select').forEach(b => b.disabled = true);
+  btn.textContent = 'Esperando inicio de sesión…';
+  const wait = document.createElement('div');
+  wait.className = 'auth-wait';
+  wait.innerHTML = `<p class="sync"><span class="spin"></span>Completa el inicio de sesión en tu navegador.</p>
+    <p class="muted small"><button type="button" class="link" hidden>Abrir enlace de inicio de sesión</button>
+    <button type="button" class="link cancel">Cancelar</button></p>`;
+  wait.querySelector('.link[hidden]').addEventListener('click', () => authLink && OpenURL(authLink));
+  wait.querySelector('.cancel').addEventListener('click', () => CancelAuthorize());
+  cardEl.appendChild(wait);
+  try {
+    await Reconnect(name);
+    delete opErrors[name];
+  } catch (e) {
+    opErrors[name] = String(e);
+  }
+  busy = false;
+  await load();
+}
+
 refreshBtn.addEventListener('click', load);
 const autostart = document.getElementById('autostart');
 AutostartEnabled().then(on => { autostart.checked = on; });

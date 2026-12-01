@@ -204,3 +204,7 @@ dialog.wizard::backdrop { background: rgba(5, 7, 10, .6); backdrop-filter: blur(
 .switch input:checked + .track { background: #5b8cff; border-color: #5b8cff; }
 .switch input:checked + .track::after { transform: translateX(14px); background: #fff; }
 .switch input:focus-visible + .track { outline: 2px solid #5b8cff; outline-offset: 2px; }
+
+.auth-wait { border-top: 1px solid var(--border); padding-top: 10px; display: flex; flex-direction: column; gap: 4px; }
+.auth-wait p { margin: 0; }
+.auth-wait .small { display: flex; gap: 14px; }

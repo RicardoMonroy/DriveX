@@ -50,3 +50,20 @@ func TestFriendlyError(t *testing.T) {
 		t.Fatalf("got %q %q", m, u)
 	}
 }
+
+func TestAuthErrorDetection(t *testing.T) {
+	for _, m := range []string{
+		`couldn't find root directory ID: oauth2: "invalid_grant" "Token has been expired or revoked."`,
+		"AADSTS700082: The refresh token has expired due to inactivity.",
+	} {
+		if !isAuthError(m) {
+			t.Fatalf("missed auth error %q", m)
+		}
+		if msg, _ := friendlyError(m); !strings.Contains(msg, "Reconectar") {
+			t.Fatalf("unfriendly %q", msg)
+		}
+	}
+	if isAuthError("Error 403: Google Drive API has not been used in project 1") {
+		t.Fatal("API-disabled error is not an auth error")
+	}
+}

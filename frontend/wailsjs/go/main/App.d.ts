@@ -24,6 +24,8 @@ export function OpenFolder(arg1:string):Promise<void>;
 
 export function OpenURL(arg1:string):Promise<void>;
 
+export function Reconnect(arg1:string):Promise<void>;
+
 export function SetAutostart(arg1:boolean):Promise<void>;
 
 export function SetCacheLimit(arg1:string,arg2:number):Promise<void>;

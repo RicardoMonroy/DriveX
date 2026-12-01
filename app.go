@@ -56,6 +56,8 @@ type Cloud struct {
 	Error    string      `json:"error"`
 	HelpURL  string      `json:"helpUrl"`
 	Mount    MountStatus `json:"mount"`
+	// NeedsReconnect: the provider rejected the saved login.
+	NeedsReconnect bool `json:"needsReconnect"`
 }
 
 // Clouds lists the configured rclone remotes with their quota.
@@ -97,6 +99,7 @@ func (a *App) Clouds() ([]Cloud, error) {
 			var q Quota
 			if err := a.rc.Call(qctx, "operations/about", map[string]any{"fs": name + ":"}, &q); err != nil {
 				c.Error, c.HelpURL = friendlyError(err.Error())
+				c.NeedsReconnect = isAuthError(err.Error())
 				return
 			}
 			c.Quota = &q
@@ -113,6 +116,9 @@ func (a *App) OpenURL(url string) {
 // friendlyError keeps the first line of an rclone/API error and pulls out a
 // console link when Google says the API must be enabled.
 func friendlyError(msg string) (string, string) {
+	if isAuthError(msg) {
+		return "La sesión venció o fue revocada. Usa «Reconectar» para iniciar sesión de nuevo.", ""
+	}
 	first, _, _ := strings.Cut(msg, "\n")
 	url := ""
 	if i := strings.Index(first, "https://console.developers.google.com/"); i >= 0 {
@@ -208,4 +214,16 @@ func (a *App) SetCacheLimit(name string, gb int) error {
 
 func (a *App) OpenFolder(name string) error {
 	return exec.Command("xdg-open", a.store.Get(name).MountPoint).Start()
+}
+
+// isAuthError spots OAuth refresh failures: expired/revoked tokens on Google
+// (invalid_grant) and Microsoft (AADSTS700082, AADSTS70008), and 401s.
+func isAuthError(msg string) bool {
+	m := strings.ToLower(msg)
+	for _, k := range []string{"invalid_grant", "token has been expired or revoked", "aadsts700082", "aadsts70008", "couldn't fetch token", "401 unauthorized", "invalid_token"} {
+		if strings.Contains(m, k) {
+			return true
+		}
+	}
+	return false
 }

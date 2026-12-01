@@ -64,8 +64,15 @@ func TestCreateRemoteStateMachine(t *testing.T) {
 	}); err != nil {
 		t.Fatal("drive:", err)
 	}
+	newTok := strings.Replace(tok, `"y"`, `"NEW"`, 1)
+	if err := rc.updateToken(ctx, "tbox", "box", newTok); err != nil {
+		t.Fatal("updateToken:", err)
+	}
 	b, _ := os.ReadFile(conf)
 	got := string(b)
+	if !strings.Contains(got, `"refresh_token":"NEW"`) {
+		t.Fatalf("token not replaced:\n%s", got)
+	}
 	for _, want := range []string{"[tbox]", "type = box", "[tdrive]", "client_id = id.apps.googleusercontent.com", "scope = drive", `"refresh_token":"y"`} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("rclone.conf missing %q:\n%s", want, got)
