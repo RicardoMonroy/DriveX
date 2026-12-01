@@ -66,3 +66,7 @@ proyecto de Google Cloud. `scripts/build.sh` lo incluye en el binario.
 
 DriveX corre por completo en tu equipo y no envía datos a nadie más que a tu
 proveedor de nube. Ver la [política de privacidad](https://ricardomonroy.github.io/DriveX/privacidad.html).
+
+## Licencia
+
+[GPL-3.0](LICENSE) o posterior.

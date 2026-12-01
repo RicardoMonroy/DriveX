@@ -1,21 +1,22 @@
 # Maintainer: Ricardo Monroy <rmonroy.rodriguez@gmail.com>
 pkgname=drivex-bin
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc="Tus nubes (Google Drive, OneDrive, Box, Dropbox, pCloud) como carpetas en Linux, con rclone"
 arch=('x86_64')
 url="https://github.com/RicardoMonroy/DriveX"
-license=('unknown')
+license=('GPL-3.0-or-later')
 depends=('rclone' 'fuse3' 'webkit2gtk-4.1' 'gtk3')
 provides=('drivex')
 conflicts=('drivex')
 source=("$url/releases/download/v$pkgver/drivex-$pkgver-linux-amd64.tar.gz")
-sha256sums=('68ab91671c34d0559bb4819ab4ab8e3d1c9db96db8d68520743a7c0eaae46776')
+sha256sums=('5bbf47f4d8e8a7cf739a1dd8bea986ae86afce5253f42b6f6a999e8a3e867618')
 
 package() {
   cd "drivex-$pkgver"
   install -Dm755 drivex "$pkgdir/usr/bin/drivex"
   install -Dm644 drivex.desktop "$pkgdir/usr/share/applications/drivex.desktop"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/drivex/LICENSE"
   install -d "$pkgdir/usr/share"
   cp -r icons "$pkgdir/usr/share/"
   find "$pkgdir/usr/share/icons" -type d -exec chmod 755 {} +

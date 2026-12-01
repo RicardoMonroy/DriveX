@@ -20,7 +20,7 @@ nfpm package --config packaging/nfpm.yaml --packager rpm --target dist/
 stage="dist/drivex-$VERSION"
 mkdir -p "$stage"
 cp build/bin/DriveX "$stage/drivex"
-cp packaging/drivex.desktop "$stage/"
+cp packaging/drivex.desktop LICENSE "$stage/"
 cp -r assets/icons "$stage/"
 tar -C dist -czf "dist/drivex-$VERSION-linux-amd64.tar.gz" "drivex-$VERSION"
 rm -rf "$stage"

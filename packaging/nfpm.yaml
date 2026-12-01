@@ -7,6 +7,7 @@ section: net
 priority: optional
 maintainer: Ricardo Monroy <rmonroy.rodriguez@gmail.com>
 homepage: https://ricardomonroy.github.io/DriveX/
+license: GPL-3.0-or-later
 description: |
   Tus nubes como carpetas en Linux.
   Monta Google Drive, OneDrive, Box, Dropbox y pCloud bajo demanda con rclone,
@@ -25,6 +26,8 @@ contents:
     file_info: { mode: 0755 }
   - src: packaging/drivex.desktop
     dst: /usr/share/applications/drivex.desktop
+  - src: LICENSE
+    dst: /usr/share/licenses/drivex/LICENSE
   - src: assets/icons/hicolor
     dst: /usr/share/icons/hicolor
     type: tree

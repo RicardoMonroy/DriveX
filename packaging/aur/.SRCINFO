@@ -1,17 +1,17 @@
 pkgbase = drivex-bin
 	pkgdesc = Tus nubes (Google Drive, OneDrive, Box, Dropbox, pCloud) como carpetas en Linux, con rclone
-	pkgver = 0.1.0
+	pkgver = 0.1.1
 	pkgrel = 1
 	url = https://github.com/RicardoMonroy/DriveX
 	arch = x86_64
-	license = unknown
+	license = GPL-3.0-or-later
 	depends = rclone
 	depends = fuse3
 	depends = webkit2gtk-4.1
 	depends = gtk3
 	provides = drivex
 	conflicts = drivex
-	source = https://github.com/RicardoMonroy/DriveX/releases/download/v0.1.0/drivex-0.1.0-linux-amd64.tar.gz
-	sha256sums = 68ab91671c34d0559bb4819ab4ab8e3d1c9db96db8d68520743a7c0eaae46776
+	source = https://github.com/RicardoMonroy/DriveX/releases/download/v0.1.1/drivex-0.1.1-linux-amd64.tar.gz
+	sha256sums = 5bbf47f4d8e8a7cf739a1dd8bea986ae86afce5253f42b6f6a999e8a3e867618
 
 pkgname = drivex-bin
