@@ -1,19 +1,49 @@
-# README
+# DriveX
 
-## About
+Tus nubes como carpetas en Linux. DriveX monta Google Drive, OneDrive, Box,
+Dropbox y pCloud bajo demanda usando [rclone](https://rclone.org): los archivos
+se descargan cuando los abres y puedes liberar espacio cuando quieras.
 
-This is the official Wails Vanilla template.
+![DriveX](docs/screenshot.png)
 
-You can configure the project by editing `wails.json`. More information about the project settings can be found
-here: https://wails.io/docs/reference/project-config
+## Funciones
 
-## Live Development
+- Asistente para agregar nubes: inicias sesión en tu navegador y listo.
+- Montaje bajo demanda en `~/Nubes/<nombre>`, con límite de caché por nube.
+- «Liberar espacio» y «Desmontar» protegidos: no se ejecutan con subidas pendientes.
+- Cuota (usado, libre, papelera) y límites de cada proveedor.
+- «Reconectar» cuando una sesión vence.
+- Ícono en la bandeja (Waybar, KDE, GNOME con AppIndicator) e inicio con la sesión.
 
-To run in live development mode, run `wails dev` in the project directory. This will run a Vite development
-server that will provide very fast hot reload of your frontend changes. If you want to develop in a browser
-and have access to your Go methods, there is also a dev server that runs on http://localhost:34115. Connect
-to this in your browser, and you can call your Go code from devtools.
+## Requisitos
 
-## Building
+- `rclone`, `fuse3`, `webkit2gtk-4.1`
+- Para compilar: Go 1.26+, Node.js y el CLI de [Wails v2](https://wails.io)
 
-To build a redistributable, production mode package, use `wails build`.
+## Compilar
+
+```bash
+go install github.com/wailsapp/wails/v2/cmd/wails@latest
+./scripts/build.sh
+./build/bin/DriveX
+```
+
+### Client ID de Google Drive
+
+Google requiere un client_id propio para Drive. Para que quienes usen tu
+compilación no tengan que crear uno, copia `drive-client.env.example` a
+`drive-client.env` (no se sube a git) con el cliente «App de escritorio» de tu
+proyecto de Google Cloud. `scripts/build.sh` lo incluye en el binario.
+
+## Cómo funciona
+
+- `rclone rcd` corre como servicio de systemd del usuario (`drivex-rcd.service`)
+  en un socket Unix privado, así los montajes siguen activos aunque cierres la
+  ventana.
+- Configuración en `~/.config/drivex`, caché en `~/.cache/drivex`, credenciales
+  en el `rclone.conf` de siempre.
+
+## Privacidad
+
+DriveX corre por completo en tu equipo y no envía datos a nadie más que a tu
+proveedor de nube. Ver la [política de privacidad](https://ricardomonroy.github.io/DriveX/privacidad.html).

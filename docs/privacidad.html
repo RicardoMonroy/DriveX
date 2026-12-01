@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Política de privacidad — DriveX</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./"><img src="icon.png" alt="" width="32" height="32"><span>DriveX</span></a>
+  <nav><a href="privacidad.html">Privacidad</a><a href="https://github.com/RicardoMonroy/DriveX">GitHub</a></nav>
+</header>
+<main class="doc">
+  <h1>Política de privacidad</h1>
+  <p class="muted">Última actualización: 1 de diciembre de 2026</p>
+
+  <h2>Resumen</h2>
+  <p>DriveX es una aplicación de escritorio para Linux que se ejecuta por completo en tu equipo. No tiene servidores propios. Sus autores no reciben, guardan ni comparten tus archivos, tus datos personales ni tus credenciales.</p>
+
+  <h2>Qué datos usa DriveX</h2>
+  <ul>
+    <li><strong>Acceso a tu almacenamiento en la nube</strong> (por ejemplo, Google Drive): DriveX solicita permiso para ver, abrir, crear, modificar y eliminar archivos en tu cuenta. Lo usa únicamente para mostrar tus archivos como una carpeta en tu equipo y sincronizar los cambios que haces en ella.</li>
+    <li><strong>Espacio de almacenamiento</strong>: DriveX consulta tu cuota (espacio usado, libre y en la papelera) para mostrarla en la aplicación.</li>
+    <li><strong>Credenciales de acceso (tokens)</strong>: se guardan solo en tu equipo, en el archivo de configuración de rclone (<code>~/.config/rclone/rclone.conf</code>).</li>
+  </ul>
+
+  <h2>Dónde se guardan</h2>
+  <p>Los archivos que abres se guardan temporalmente en una caché local (<code>~/.cache/drivex</code>) para que estén disponibles rápido. Puedes vaciarla en cualquier momento con «Liberar espacio». La configuración de DriveX está en <code>~/.config/drivex</code>.</p>
+
+  <h2>Con quién se comparten</h2>
+  <p>Con nadie. DriveX se comunica directamente desde tu equipo con el proveedor de nube que tú eliges (Google, Microsoft, Box, Dropbox o pCloud). No envía datos a los autores de DriveX ni a terceros, y no usa analítica ni publicidad.</p>
+
+  <h2>Datos de usuario de Google</h2>
+  <p>El uso y la transferencia que hace DriveX de la información recibida de las APIs de Google cumplen con la <a href="https://developers.google.com/terms/api-services-user-data-policy">Política de datos del usuario de los servicios de API de Google</a>, incluidos los requisitos de Uso Limitado. Los datos de Google Drive se usan solo para ofrecer las funciones de DriveX descritas arriba, no se transfieren a terceros, no se usan para publicidad y no se usan para entrenar modelos de inteligencia artificial.</p>
+
+  <h2>Cómo retirar el acceso</h2>
+  <ul>
+    <li>Desde DriveX, desmonta la nube y bórrala con <code>rclone config delete &lt;nombre&gt;</code>. Eso elimina el token de tu equipo.</li>
+    <li>Desde tu cuenta de Google, en <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>, quita el acceso de DriveX.</li>
+  </ul>
+
+  <h2>Contacto</h2>
+  <p>Para dudas sobre privacidad, abre un reporte en <a href="https://github.com/RicardoMonroy/DriveX/issues">github.com/RicardoMonroy/DriveX/issues</a>.</p>
+</main>
+<footer><a href="./">Inicio</a> · <a href="https://github.com/RicardoMonroy/DriveX">GitHub</a></footer>
+</body>
+</html>
