@@ -34,6 +34,17 @@ func main() {
 		return
 	}
 
+	// Diagnostics, also used by the package tests: resolve (or download) rclone.
+	if len(os.Args) > 1 && os.Args[1] == "--check-rclone" {
+		p, err := rclonePath(context.Background())
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		fmt.Println(p)
+		return
+	}
+
 	// Create an instance of the app structure
 	app := NewApp()
 	// --hidden comes from the login autostart entry: start in the tray.

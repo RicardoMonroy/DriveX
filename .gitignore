@@ -4,3 +4,4 @@ frontend/dist
 frontend/package.json.md5
 drive-client.env
 zz_drive_client.go
+dist/

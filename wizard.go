@@ -130,7 +130,11 @@ func (a *App) runAuthorize(typ, clientID, clientSecret string) (string, error) {
 	a.auth.mu.Unlock()
 	defer cancel()
 
-	cmd := exec.CommandContext(ctx, "rclone", authorizeArgs(typ, clientID, clientSecret)...)
+	bin, err := rclonePath(ctx)
+	if err != nil {
+		return "", err
+	}
+	cmd := exec.CommandContext(ctx, bin, authorizeArgs(typ, clientID, clientSecret)...)
 	var stdout bytes.Buffer
 	cmd.Stdout = &stdout
 	stderr, err := cmd.StderrPipe()

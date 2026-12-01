@@ -111,9 +111,9 @@ func systemctl(args ...string) error {
 
 // EnsureDaemon keeps the systemd user unit current and running.
 func (rc *RC) EnsureDaemon(ctx context.Context) error {
-	rclone, err := exec.LookPath("rclone")
+	rclone, err := rclonePath(ctx)
 	if err != nil {
-		return fmt.Errorf("rclone no está instalado")
+		return err
 	}
 	exe, err := os.Executable()
 	if err != nil {

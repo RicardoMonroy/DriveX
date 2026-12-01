@@ -1,0 +1,30 @@
+# Built by scripts/package.sh, which sets VERSION and builds the binary first.
+name: drivex
+arch: amd64
+platform: linux
+version: ${VERSION}
+section: net
+priority: optional
+maintainer: Ricardo Monroy <rmonroy.rodriguez@gmail.com>
+homepage: https://ricardomonroy.github.io/DriveX/
+description: |
+  Tus nubes como carpetas en Linux.
+  Monta Google Drive, OneDrive, Box, Dropbox y pCloud bajo demanda con rclone,
+  con asistente para agregar nubes, liberar espacio e icono en la bandeja.
+
+overrides:
+  deb:
+    # Debian/Ubuntu rclone is too old (1.60); DriveX downloads its own.
+    depends: [fuse3, libwebkit2gtk-4.1-0, libgtk-3-0, ca-certificates]
+  rpm:
+    depends: [rclone, fuse3, webkit2gtk4.1, gtk3]
+
+contents:
+  - src: build/bin/DriveX
+    dst: /usr/bin/drivex
+    file_info: { mode: 0755 }
+  - src: packaging/drivex.desktop
+    dst: /usr/share/applications/drivex.desktop
+  - src: assets/icons/hicolor
+    dst: /usr/share/icons/hicolor
+    type: tree

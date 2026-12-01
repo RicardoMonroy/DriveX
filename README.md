@@ -15,17 +15,36 @@ se descargan cuando los abres y puedes liberar espacio cuando quieras.
 - «Reconectar» cuando una sesión vence.
 - Ícono en la bandeja (Waybar, KDE, GNOME con AppIndicator) e inicio con la sesión.
 
+## Instalar
+
+Descarga el paquete de la [última versión](https://github.com/RicardoMonroy/DriveX/releases/latest):
+
+```bash
+# Debian / Ubuntu
+sudo apt install ./drivex_*_amd64.deb
+# Fedora
+sudo dnf install ./drivex-*.x86_64.rpm
+# Arch (AUR)
+yay -S drivex-bin
+```
+
+En Debian y Ubuntu el rclone de los repositorios es muy antiguo (1.60);
+DriveX descarga automáticamente el rclone oficial (versión fija y con checksum
+verificado) en `~/.local/share/drivex/bin/`.
+
 ## Requisitos
 
 - `rclone`, `fuse3`, `webkit2gtk-4.1`
 - Para compilar: Go 1.26+, Node.js y el CLI de [Wails v2](https://wails.io)
 
-## Compilar
+## Compilar y empaquetar
 
 ```bash
 go install github.com/wailsapp/wails/v2/cmd/wails@latest
 ./scripts/build.sh
 ./build/bin/DriveX
+# paquetes .deb, .rpm y tarball para el AUR en dist/ (requiere nfpm)
+./scripts/package.sh 0.1.0
 ```
 
 ### Client ID de Google Drive

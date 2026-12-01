@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=DriveX
+GenericName=Nubes en Linux
+Comment=Monta Google Drive, OneDrive, Box, Dropbox y pCloud como carpetas
+Exec=drivex
+Icon=drivex
+Terminal=false
+Categories=Network;FileTransfer;Utility;
+Keywords=cloud;nube;drive;onedrive;box;dropbox;pcloud;rclone;sync;
+StartupWMClass=drivex
