@@ -4,11 +4,14 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"encoding/base64"
+	"encoding/json"
 	"fmt"
 	"os/exec"
 	"regexp"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/wailsapp/wails/v2/pkg/runtime"
 )
@@ -76,7 +79,9 @@ func (a *App) Authorize(typ, clientID, clientSecret string) error {
 	if typ == "drive" && (clientID == "" || clientSecret == "") {
 		return fmt.Errorf("Google Drive necesita client_id y client_secret")
 	}
-	ctx, cancel := context.WithCancel(a.ctx)
+	// A login the user abandons (e.g. an admin-consent wall) would otherwise
+	// hold rclone's fixed port forever.
+	ctx, cancel := context.WithTimeout(a.ctx, authTimeout)
 	a.auth.mu.Lock()
 	if a.auth.cancel != nil {
 		a.auth.cancel() // only one login at a time: rclone uses a fixed port
@@ -85,11 +90,7 @@ func (a *App) Authorize(typ, clientID, clientSecret string) error {
 	a.auth.mu.Unlock()
 	defer cancel()
 
-	args := []string{"authorize", typ}
-	if clientID != "" {
-		args = append(args, clientID, clientSecret)
-	}
-	cmd := exec.CommandContext(ctx, "rclone", args...)
+	cmd := exec.CommandContext(ctx, "rclone", authorizeArgs(typ, clientID, clientSecret)...)
 	var stdout bytes.Buffer
 	cmd.Stdout = &stdout
 	stderr, err := cmd.StderrPipe()
@@ -106,13 +107,19 @@ func (a *App) Authorize(typ, clientID, clientSecret string) error {
 		if link := authLinkRe.FindString(line); link != "" {
 			runtime.EventsEmit(a.ctx, "auth:link", link)
 		}
-		if strings.Contains(line, "ERROR") || strings.Contains(line, "CRITICAL") {
+		if strings.Contains(line, "ERROR") || strings.Contains(line, "CRITICAL") || strings.HasPrefix(line, "Error:") {
 			lastErr = line
 		}
 	}
 	if err := cmd.Wait(); err != nil {
+		if ctx.Err() == context.DeadlineExceeded {
+			return fmt.Errorf("se agotó el tiempo para iniciar sesión; inténtalo de nuevo")
+		}
 		if ctx.Err() != nil {
 			return fmt.Errorf("inicio de sesión cancelado")
+		}
+		if strings.Contains(lastErr, "address already in use") {
+			return fmt.Errorf("otro inicio de sesión de rclone sigue abierto (puerto 53682); ciérralo e inténtalo de nuevo")
 		}
 		if lastErr != "" {
 			return fmt.Errorf("%s", lastErr)
@@ -127,6 +134,28 @@ func (a *App) Authorize(typ, clientID, clientSecret string) error {
 	a.auth.pending = &pendingAuth{typ, clientID, clientSecret, tok}
 	a.auth.mu.Unlock()
 	return nil
+}
+
+const authTimeout = 5 * time.Minute
+
+// remoteOptions are extra rclone options per provider, used both when
+// authorizing (so the requested scopes match) and in the saved remote.
+var remoteOptions = map[string]map[string]string{
+	// Sites.Read.All needs admin consent in most work/school tenants and is
+	// only used to browse SharePoint sites, which the wizard never does.
+	"onedrive": {"disable_site_permission": "true"},
+}
+
+func authorizeArgs(typ, clientID, clientSecret string) []string {
+	args := []string{"authorize", typ}
+	if clientID != "" {
+		return append(args, clientID, clientSecret)
+	}
+	if opts, ok := remoteOptions[typ]; ok {
+		b, _ := json.Marshal(opts)
+		args = append(args, base64.RawURLEncoding.EncodeToString(b))
+	}
+	return args
 }
 
 func (a *App) CancelAuthorize() {
@@ -189,6 +218,9 @@ func (a *App) CreateCloud(name string) error {
 	}
 	if p.typ == "drive" {
 		params["scope"] = "drive"
+	}
+	for k, v := range remoteOptions[p.typ] {
+		params[k] = v
 	}
 	if err := a.rc.createRemote(a.ctx, name, p.typ, params); err != nil {
 		// Don't leave a half-configured remote behind.

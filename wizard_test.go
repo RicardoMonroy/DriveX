@@ -72,3 +72,16 @@ func TestCreateRemoteStateMachine(t *testing.T) {
 		}
 	}
 }
+
+func TestAuthorizeArgsOneDriveDropsSitePermission(t *testing.T) {
+	got := authorizeArgs("onedrive", "", "")
+	if len(got) != 3 || got[2] != "eyJkaXNhYmxlX3NpdGVfcGVybWlzc2lvbiI6InRydWUifQ" {
+		t.Fatalf("got %v", got)
+	}
+	if got := authorizeArgs("drive", "id", "sec"); strings.Join(got, " ") != "authorize drive id sec" {
+		t.Fatalf("got %v", got)
+	}
+	if got := authorizeArgs("box", "", ""); len(got) != 2 {
+		t.Fatalf("got %v", got)
+	}
+}
